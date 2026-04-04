@@ -561,21 +561,17 @@
 </div>
 
 <script>
-  // Set today's date by default
-  const today = new Date().toISOString().split('T')[0];
   document.getElementById('visit-date').value = '2026-04-09';
 
-  // Toggle checkbox done state
   function toggleCheck(label) {
-    const cb = label.querySelector('input[type="checkbox"]');
-    setTimeout(() => {
+    var cb = label.querySelector('input[type="checkbox"]');
+    setTimeout(function() {
       if (cb.checked) label.classList.add('done');
       else label.classList.remove('done');
     }, 10);
   }
 
-  // Auto-resize textareas
-  document.querySelectorAll('textarea').forEach(ta => {
+  document.querySelectorAll('textarea').forEach(function(ta) {
     ta.addEventListener('input', function() {
       this.style.height = 'auto';
       this.style.height = this.scrollHeight + 'px';
@@ -583,82 +579,84 @@
   });
 
   async function saveAndPrint() {
-    const date = document.getElementById('visit-date').value;
+    var date = document.getElementById('visit-date').value;
 
     function getRadio(name) {
-      const el = document.querySelector('input[name="' + name + '"]:checked');
-      return el ? el.value : 'Non renseigné';
+      var el = document.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : 'Non renseigne';
     }
 
-    const textareas = document.querySelectorAll('textarea');
-    const textInputs = document.querySelectorAll('input[type="text"]');
-    function ta(i) { return textareas[i] ? textareas[i].value || '—' : '—'; }
-    function ti(i) { return textInputs[i] ? textInputs[i].value || '—' : '—'; }
+    var textareas = document.querySelectorAll('textarea');
+    var textInputs = document.querySelectorAll('input[type="text"]');
+    function ta(i) { return textareas[i] ? (textareas[i].value || '-') : '-'; }
+    function ti(i) { return textInputs[i] ? (textInputs[i].value || '-') : '-'; }
 
-    function getCheckedDocs() {
-      let result = '';
-      document.querySelectorAll('.checkbox-item').forEach(item => {
-        const cb = item.querySelector('input[type="checkbox"]');
-        const label = item.querySelector('.checkbox-item-label');
-        result += (cb.checked ? '✅' : '⬜') + ' ' + label.childNodes[0].textContent.trim() + '
-';
+    function getDocs() {
+      var result = '';
+      document.querySelectorAll('.checkbox-item').forEach(function(item) {
+        var cb = item.querySelector('input[type="checkbox"]');
+        var lbl = item.querySelector('.checkbox-item-label');
+        result += (cb.checked ? '[OK] ' : '[ ] ') + lbl.childNodes[0].textContent.trim() + '\n';
       });
       return result;
     }
 
-    const recap = [
-      'CHECKLIST VISITE — RUE CHARLES ROBIN — ' + date,
+    var lines = [
+      'CHECKLIST VISITE - RUE CHARLES ROBIN - ' + date,
       '================================================',
       '',
-      '🏛 EXTÉRIEUR & IMMEUBLE',
+      'EXTERIEUR & IMMEUBLE',
       '- Parties communes : ' + getRadio('communes') + ' | ' + ta(0),
-      '- Façade : ' + getRadio('facade') + ' | ' + ta(1),
-      '- Travaux façade : ' + getRadio('travaux_facade') + ' | ' + ta(2),
+      '- Facade : ' + getRadio('facade') + ' | ' + ta(1),
+      '- Travaux facade : ' + getRadio('travaux_facade') + ' | ' + ta(2),
       '- Toiture : ' + getRadio('toiture') + ' | ' + ta(3),
       '- Charges copro : ' + ti(0),
-      '- Taxe foncière : ' + ti(1),
+      '- Taxe fonciere : ' + ti(1),
       '- Environnement : ' + getRadio('enviro') + ' | ' + ta(4),
       '',
-      '🏠 INTÉRIEUR',
-      '- État général : ' + getRadio('interieur') + ' | ' + ta(5),
+      'INTERIEUR',
+      '- Etat general : ' + getRadio('interieur') + ' | ' + ta(5),
       '- Hauteur sous plafond : ' + ti(2),
       '- Isolation / DPE : ' + getRadio('isolation') + ' | ' + ta(6),
-      '- Fenêtre à changer : ' + getRadio('fenetre') + ' | ' + ta(7),
+      '- Fenetre a changer : ' + getRadio('fenetre') + ' | ' + ta(7),
       '- WC / eau / surfaces : ' + ta(8),
       '',
-      '💬 QUESTIONS POSÉES',
+      'QUESTIONS POSEES',
       '- Raison de la vente : ' + ta(9),
-      '- Vendeur pressé : ' + getRadio('presse') + ' | ' + ta(10),
+      '- Vendeur presse : ' + getRadio('presse') + ' | ' + ta(10),
       '- Autres lots : ' + ta(11),
       '',
-      '📄 DOCUMENTS DEMANDÉS',
-      getCheckedDocs(),
-      '📝 NOTES LIBRES',
+      'DOCUMENTS DEMANDES',
+      getDocs(),
+      'NOTES LIBRES',
       ta(12)
-    ].join('
-');
+    ];
 
-    const btn = document.querySelector('.save-btn');
-    btn.textContent = '⏳ Envoi en cours…';
+    var recap = lines.join('\n');
+
+    var btn = document.querySelector('.save-btn');
+    btn.textContent = 'Envoi en cours...';
     btn.disabled = true;
 
     try {
-      const res = await fetch('https://formspree.io/f/mqegyrvr', {
+      var res = await fetch('https://formspree.io/f/mqegyrvr', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          _subject: 'Checklist visite — Rue Charles Robin — ' + date,
+          _subject: 'Checklist visite - Rue Charles Robin - ' + date,
           _replyto: 'charlesblyopro@gmail.com',
           message: recap
         })
       });
       if (res.ok) {
-        btn.textContent = '✅ Récap envoyé !';
+        btn.textContent = 'Recap envoye par mail !';
         btn.style.background = '#27715a';
-        setTimeout(() => window.print(), 800);
-      } else { throw new Error(); }
+        setTimeout(function() { window.print(); }, 800);
+      } else {
+        throw new Error('fail');
+      }
     } catch(e) {
-      btn.textContent = '❌ Erreur — réessaie';
+      btn.textContent = 'Erreur - reessaie';
       btn.style.background = '#c0392b';
       btn.disabled = false;
     }
